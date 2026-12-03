@@ -52,6 +52,21 @@ export const fechaCorta = (iso) => {
   return `${dia} ${mes}`;
 };
 
+// Id del día de la semana de una fecha, con los mismos ids de DIAS: "2026-12-10" da "jue".
+const DIAS_DESDE_DOMINGO = ['dom', 'lun', 'mar', 'mie', 'jue', 'vie', 'sab'];
+export const diaDeFecha = (iso) => DIAS_DESDE_DOMINGO[aFecha(iso).getDay()];
+
+const listaConY = new Intl.ListFormat('es-MX', { type: 'conjunction' });
+
+// Texto del horario a partir de días y franja, por ejemplo "Martes y jueves, tarde".
+export const textoHorario = (dias, franja) => {
+  const nombres = DIAS.filter((d) => dias.includes(d.id)).map((d) => d.nombre.toLowerCase());
+  const nombreFranja = FRANJAS.find((f) => f.id === franja)?.nombre.toLowerCase();
+  if (nombres.length === 0 || !nombreFranja) return '';
+  const lista = listaConY.format(nombres);
+  return `${lista.charAt(0).toUpperCase()}${lista.slice(1)}, ${nombreFranja}`;
+};
+
 // Fecha de hoy en formato AAAA-MM-DD según la hora local.
 export const hoyISO = () => {
   const d = new Date();

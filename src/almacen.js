@@ -80,6 +80,7 @@ export function limpiarActividad(a) {
     steps: lista(a.steps).map((s) => texto(s, 200)).filter(Boolean).slice(0, 10),
     org: texto(a.org, 120),
     place: texto(a.place, 160),
+    aDistancia: a.aDistancia === true,
     when: texto(a.when, 120),
     roles,
     integrantes: limpiarIntegrantes(a),

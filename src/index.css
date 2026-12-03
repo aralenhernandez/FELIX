@@ -217,6 +217,8 @@ button { cursor: pointer; }
 /* ----- Formularios ----- */
 .campo { display: flex; flex-direction: column; gap: 6px; flex: 1 1 180px; }
 .campo--chico { flex: 0 1 110px; }
+/* La base de 180 px es para filas; en una columna se volvería altura vacía. */
+.panel > .campo, .publicar__grupo > .campo, .perfil-editor > .campo { flex: 0 0 auto; }
 .campo label, .formulario-corto label { font-weight: 700; }
 .campo input, .campo select, .campo textarea, .formulario-corto textarea {
   width: 100%; border: 2px solid var(--borde-fuerte); border-radius: 12px; padding: 12px 14px;
@@ -307,6 +309,21 @@ a.enlace-volver { display: inline-flex; align-items: center; }
   text-decoration: underline; text-underline-offset: 3px; font-size: 15px;
 }
 .pie__confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+/* Publicar: la vista previa va debajo del formulario y, desde 1024 px, a su derecha. */
+.publicar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 40px; padding-bottom: 72px; }
+.publicar__formulario { min-width: 0; }
+.publicar__grupo { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.publicar__grupo > legend { padding: 0; margin-bottom: 8px; font-family: var(--fuente-titulo); font-size: 1.2rem; font-weight: 700; }
+.publicar__vista { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.publicar__vista .tarjeta:hover { transform: none; box-shadow: var(--sombra); }
+.opciones-cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(104px, 100%), 1fr)); column-gap: 12px; }
+.campo--fecha { flex: none; max-width: 280px; }
+.campo--chico-medio { flex: 1 1 160px; }
+@media (min-width: 1024px) {
+  .publicar { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; }
+  .publicar__vista { position: sticky; top: 16px; }
+}
 
 /* ----- Mis actividades ----- */
 .mis-actividades { display: flex; flex-direction: column; gap: 16px; }

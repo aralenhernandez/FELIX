@@ -3,7 +3,8 @@ import Enlace from './Enlace.jsx';
 import { categoriaDe } from '../data/categorias.js';
 import { fechaCorta, textoCarrera, textoLugares } from '../utils.js';
 
-export default function TarjetaActividad({ actividad, guardada, coincide, onGuardar }) {
+// Con vistaPrevia, la tarjeta del formulario de publicar: sin botón de guardar ni enlace.
+export default function TarjetaActividad({ actividad, guardada, coincide, onGuardar, vistaPrevia = false }) {
   const cat = categoriaDe(actividad.cat);
   // En la tarjeta solo se anuncian los perfiles que todavía tienen lugar.
   const abiertos = actividad.roles.filter((rol) => rol.lugares > 0);
@@ -12,15 +13,18 @@ export default function TarjetaActividad({ actividad, guardada, coincide, onGuar
       <div className="tarjeta__portada" style={{ background: cat.bg, color: cat.fg }}>
         <Icono trazo={cat.icon} tamano={210} grosor={1.1} className="tarjeta__icono-fondo" />
         <span className="pastilla pastilla--blanca tarjeta__tipo">{actividad.type}</span>
-        <button
-          className="boton-icono tarjeta__guardar"
-          onClick={onGuardar}
-          aria-pressed={guardada}
-          aria-label={`${guardada ? 'Quitar de guardados' : 'Guardar'}: ${actividad.title}`}
-          style={{ color: guardada ? '#C2185B' : '#0E1B3D' }}
-        >
-          <Icono trazo={ICONOS.corazon} tamano={22} relleno={guardada ? '#C2185B' : 'none'} />
-        </button>
+        {!vistaPrevia && (
+          <button
+            type="button"
+            className="boton-icono tarjeta__guardar"
+            onClick={onGuardar}
+            aria-pressed={guardada}
+            aria-label={`${guardada ? 'Quitar de guardados' : 'Guardar'}: ${actividad.title}`}
+            style={{ color: guardada ? '#C2185B' : '#0E1B3D' }}
+          >
+            <Icono trazo={ICONOS.corazon} tamano={22} relleno={guardada ? '#C2185B' : 'none'} />
+          </button>
+        )}
         <span className="tarjeta__categoria">{cat.name}</span>
       </div>
 
@@ -47,9 +51,13 @@ export default function TarjetaActividad({ actividad, guardada, coincide, onGuar
 
         <div className="tarjeta__pie">
           <span className="tarjeta__fecha">{fechaCorta(actividad.fechaISO)} · {textoLugares(actividad.spots)}</span>
-          <Enlace a={`/actividad/${actividad.id}`} className="boton boton--oscuro" aria-label={`Ver más sobre ${actividad.title}`}>
-            Ver más
-          </Enlace>
+          {vistaPrevia ? (
+            <span className="boton boton--oscuro">Ver más</span>
+          ) : (
+            <Enlace a={`/actividad/${actividad.id}`} className="boton boton--oscuro" aria-label={`Ver más sobre ${actividad.title}`}>
+              Ver más
+            </Enlace>
+          )}
         </div>
       </div>
     </article>
