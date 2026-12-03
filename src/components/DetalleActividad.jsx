@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import Icono, { ICONOS } from './Icono.jsx';
+import Enlace from './Enlace.jsx';
 import { categoriaDe } from '../data/categorias.js';
 import { fechaCorta, iniciales, textoCarrera, textoLugares } from '../utils.js';
 
-export default function DetalleActividad({ actividad, usuario, guardada, solicitada, onVolver, onEntrar, onGuardar, onSolicitar }) {
+export default function DetalleActividad({ actividad, usuario, guardada, solicitada, onEntrar, onGuardar, onSolicitar }) {
   const [uniendose, setUniendose] = useState(false);
   const [mensaje, setMensaje] = useState('');
   const cat = categoriaDe(actividad.cat);
@@ -18,7 +19,7 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
 
   return (
     <main className="contenedor detalle">
-      <button className="enlace-volver" onClick={onVolver}>← Volver al catálogo</button>
+      <Enlace a="/" regresar className="enlace-volver">← Volver al catálogo</Enlace>
 
       <div className="detalle__portada" style={{ background: cat.bg, color: cat.fg }}>
         <Icono trazo={cat.icon} tamano={340} grosor={1} className="detalle__icono-fondo" />

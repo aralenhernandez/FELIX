@@ -1,8 +1,9 @@
 import Icono, { ICONOS } from './Icono.jsx';
+import Enlace from './Enlace.jsx';
 import { categoriaDe } from '../data/categorias.js';
 import { fechaCorta, textoCarrera, textoLugares } from '../utils.js';
 
-export default function TarjetaActividad({ actividad, guardada, coincide, onAbrir, onGuardar }) {
+export default function TarjetaActividad({ actividad, guardada, coincide, onGuardar }) {
   const cat = categoriaDe(actividad.cat);
   return (
     <article className="tarjeta">
@@ -40,9 +41,9 @@ export default function TarjetaActividad({ actividad, guardada, coincide, onAbri
 
         <div className="tarjeta__pie">
           <span className="tarjeta__fecha">{fechaCorta(actividad.fechaISO)} · {textoLugares(actividad.spots)}</span>
-          <button className="boton boton--oscuro" onClick={onAbrir} aria-label={`Ver más sobre ${actividad.title}`}>
+          <Enlace a={`/actividad/${actividad.id}`} className="boton boton--oscuro" aria-label={`Ver más sobre ${actividad.title}`}>
             Ver más
-          </button>
+          </Enlace>
         </div>
       </div>
     </article>

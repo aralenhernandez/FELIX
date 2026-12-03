@@ -10,7 +10,7 @@ const porFecha = (a, b) => (a.fechaISO ?? '9999').localeCompare(b.fechaISO ?? '9
 
 export default function Catalogo({
   actividades, busqueda, filtros, usuario, guardadas,
-  onFiltrar, onAbrir, onGuardar, onLimpiarBusqueda, onPublicar,
+  onFiltrar, onGuardar, onLimpiarBusqueda, onPublicar,
 }) {
   const filtradas = actividades.filter((a) => cumpleFiltros(a, filtros, usuario, busqueda)).sort(porFecha);
 
@@ -68,7 +68,6 @@ export default function Catalogo({
                   actividad={a}
                   guardada={guardadas.includes(a.id)}
                   coincide={coincide(a)}
-                  onAbrir={() => onAbrir(a.id)}
                   onGuardar={() => onGuardar(a.id)}
                 />
               ))}
