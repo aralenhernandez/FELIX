@@ -14,6 +14,7 @@ import { actividadesIniciales } from './data/actividades.js';
 import { FILTROS_VACIOS } from './filtros.js';
 import { navegar, rutaRegistro, useRuta, volverA } from './ruta.js';
 import { borrarEstado, cargarEstado, guardarEstado } from './almacen.js';
+import { DEMORA_ACEPTACION_MS, aceptarEnActividad, crearSolicitud, solicitudesDeEjemplo } from './solicitudes.js';
 
 const RUTAS_CON_SESION = ['publicar', 'mis', 'perfil'];
 
@@ -34,19 +35,27 @@ export default function App() {
   const [usuario, setUsuario] = useState(inicial.usuario);
   const [publicadas, setPublicadas] = useState(inicial.publicadas);
   const [guardadas, setGuardadas] = useState(inicial.guardadas);
-  const [solicitadas, setSolicitadas] = useState(inicial.solicitadas);
+  const [solicitudes, setSolicitudes] = useState(inicial.solicitudes);
   // La búsqueda y los filtros viven aquí para que sigan igual al volver del detalle al catálogo.
   const [busqueda, setBusqueda] = useState('');
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   // Cada aviso pertenece a una ruta y deja de mostrarse al cambiar de página.
   const [aviso, setAviso] = useState(null);
 
-  const actividades = useMemo(() => [...publicadas, ...actividadesIniciales], [publicadas]);
+  // Las actividades de ejemplo no se guardan: sus lugares e integrantes se ajustan aquí con las
+  // solicitudes aceptadas. Las publicadas ya guardan el cambio al aceptar.
+  const actividades = useMemo(() => {
+    const aceptadas = solicitudes.filter((s) => s.estado === 'aceptada');
+    const ejemplos = actividadesIniciales.map((a) =>
+      aceptadas.filter((s) => s.actividadId === a.id).reduce((act, s) => aceptarEnActividad(act, s) ?? act, a),
+    );
+    return [...publicadas, ...ejemplos];
+  }, [publicadas, solicitudes]);
   const avisar = (texto, camino = ruta.camino) => setAviso({ texto, camino });
 
   useEffect(() => {
-    guardarEstado({ usuario, publicadas, guardadas, solicitadas });
-  }, [usuario, publicadas, guardadas, solicitadas]);
+    guardarEstado({ usuario, publicadas, guardadas, solicitudes });
+  }, [usuario, publicadas, guardadas, solicitudes]);
 
   // Sin sesión, las páginas personales mandan al registro y después regresan a donde se quería ir.
   // Con sesión, el registro regresa a su destino. Al terminar el registro, la propia función de
@@ -98,7 +107,7 @@ export default function App() {
     navegar('/');
     setUsuario(null);
     setGuardadas([]);
-    setSolicitadas([]);
+    setSolicitudes((prev) => prev.filter((s) => s.solicitante.correo !== usuario?.correo));
     setFiltros((f) => ({ ...f, compatibles: false }));
     avisar('Cerraste sesión.', '/');
   };
@@ -106,10 +115,56 @@ export default function App() {
   // La página del formulario se sustituye por la de la actividad: así Atrás no regresa a un formulario vacío.
   const publicar = (nueva) => {
     setPublicadas((prev) => [nueva, ...prev]);
+    setSolicitudes((prev) => [...prev, ...solicitudesDeEjemplo(nueva, usuario.carrera)]);
     const camino = `/actividad/${nueva.id}`;
     navegar(camino, { reemplazar: true });
-    avisar('Tu actividad ya aparece en el catálogo.', camino);
+    avisar('Tu actividad ya aparece en el catálogo. Te llegaron dos solicitudes de ejemplo para que pruebes aceptar y rechazar.', camino);
   };
+
+  const solicitar = (actividadSolicitada, { rol, mensaje }) => {
+    const ya = solicitudes.some((s) => s.actividadId === actividadSolicitada.id && s.solicitante.correo === usuario.correo);
+    if (ya) return;
+    setSolicitudes((prev) => [...prev, crearSolicitud({ actividad: actividadSolicitada, usuario, rol, mensaje })]);
+    avisar('Solicitud enviada a quien organiza.');
+  };
+
+  // Solo quien publicó la actividad puede responder sus solicitudes.
+  const responderSolicitud = (id, estado) => {
+    const solicitud = solicitudes.find((s) => s.id === id && s.estado === 'pendiente');
+    const propia = solicitud && publicadas.find((a) => a.id === solicitud.actividadId && a.autor === usuario?.correo);
+    if (!propia) return;
+    if (estado === 'aceptada') {
+      const actualizada = aceptarEnActividad(propia, solicitud);
+      if (!actualizada) return avisar(`El perfil ${solicitud.rol} ya está completo.`);
+      setPublicadas((prev) => prev.map((a) => (a.id === propia.id ? actualizada : a)));
+      // Los nombres pueden terminar en punto ("Valeria M."), así que el nombre no cierra la frase.
+      avisar(`${solicitud.solicitante.nombre} ya forma parte del equipo y aparece en Integrantes actuales.`);
+    } else {
+      avisar(`Solicitud de ${solicitud.solicitante.nombre} rechazada.`);
+    }
+    setSolicitudes((prev) => prev.map((s) => (s.id === id ? { ...s, estado } : s)));
+  };
+
+  // Simulación para la demo: las solicitudes que envía el usuario pasan solas a "aceptada"
+  // DEMORA_ACEPTACION_MS después de enviarse. Se calcula desde la fecha de envío, así que también
+  // se cumple si el usuario cambia de página o recarga.
+  const rutaVisible = useRef(ruta.camino);
+  rutaVisible.current = ruta.camino;
+  useEffect(() => {
+    if (!usuario) return undefined;
+    const temporizadores = solicitudes
+      .filter((s) => s.estado === 'pendiente' && s.solicitante.correo === usuario.correo)
+      .map((s) => {
+        const espera = Math.max(0, DEMORA_ACEPTACION_MS - (Date.now() - Date.parse(s.fecha)));
+        return setTimeout(() => {
+          setSolicitudes((prev) => prev.map((x) => (x.id === s.id && x.estado === 'pendiente' ? { ...x, estado: 'aceptada' } : x)));
+          setPublicadas((prev) => prev.map((a) => (a.id === s.actividadId ? aceptarEnActividad(a, s) ?? a : a)));
+          const titulo = actividades.find((a) => a.id === s.actividadId)?.title;
+          setAviso({ texto: titulo ? `Te aceptaron en «${titulo}».` : 'Te aceptaron en una actividad.', camino: rutaVisible.current });
+        }, espera);
+      });
+    return () => temporizadores.forEach(clearTimeout);
+  }, [solicitudes, usuario, actividades]);
 
   const reiniciar = () => {
     borrarEstado();
@@ -133,15 +188,14 @@ export default function App() {
           busqueda={busqueda}
           filtros={filtros}
           guardadas={guardadas}
-          solicitadas={solicitadas}
+          solicitudes={solicitudes}
           onBuscar={setBusqueda}
           onFiltrar={setFiltros}
           onGuardar={alternarGuardado}
           onPedirRegistro={pedirRegistro}
-          onSolicitar={(id) => {
-            setSolicitadas((prev) => (prev.includes(id) ? prev : [...prev, id]));
-            avisar('Solicitud enviada a quien organiza.');
-          }}
+          onSolicitar={solicitar}
+          onAceptar={(id) => responderSolicitud(id, 'aceptada')}
+          onRechazar={(id) => responderSolicitud(id, 'rechazada')}
           onTerminarRegistro={terminarRegistro}
           onGuardarPerfil={guardarPerfil}
           onPublicar={publicar}
@@ -160,8 +214,9 @@ export default function App() {
 }
 
 function Pantalla({
-  ruta, actividad, actividades, usuario, busqueda, filtros, guardadas, solicitadas,
-  onBuscar, onFiltrar, onGuardar, onPedirRegistro, onSolicitar, onTerminarRegistro, onGuardarPerfil, onPublicar,
+  ruta, actividad, actividades, usuario, busqueda, filtros, guardadas, solicitudes,
+  onBuscar, onFiltrar, onGuardar, onPedirRegistro, onSolicitar, onAceptar, onRechazar,
+  onTerminarRegistro, onGuardarPerfil, onPublicar,
 }) {
   switch (ruta.nombre) {
     case 'inicio':
@@ -196,10 +251,13 @@ function Pantalla({
           actividad={actividad}
           usuario={usuario}
           guardada={guardadas.includes(actividad.id)}
-          solicitada={solicitadas.includes(actividad.id)}
+          solicitudPropia={usuario ? solicitudes.find((s) => s.actividadId === actividad.id && s.solicitante.correo === usuario.correo) : undefined}
+          solicitudesRecibidas={solicitudes.filter((s) => s.actividadId === actividad.id)}
           onEntrar={onPedirRegistro}
           onGuardar={() => onGuardar(actividad.id)}
-          onSolicitar={() => onSolicitar(actividad.id)}
+          onSolicitar={(datos) => onSolicitar(actividad, datos)}
+          onAceptar={onAceptar}
+          onRechazar={onRechazar}
         />
       );
     case 'registro':
@@ -210,7 +268,7 @@ function Pantalla({
       return <Perfil key={usuario.correo} usuario={usuario} onGuardar={onGuardarPerfil} />;
     case 'mis':
       return (
-        <MisActividades actividades={actividades} usuario={usuario} guardadas={guardadas} solicitadas={solicitadas} />
+        <MisActividades actividades={actividades} usuario={usuario} guardadas={guardadas} solicitudes={solicitudes} />
       );
     default:
       return (

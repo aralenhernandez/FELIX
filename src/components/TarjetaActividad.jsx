@@ -5,6 +5,8 @@ import { fechaCorta, textoCarrera, textoLugares } from '../utils.js';
 
 export default function TarjetaActividad({ actividad, guardada, coincide, onGuardar }) {
   const cat = categoriaDe(actividad.cat);
+  // En la tarjeta solo se anuncian los perfiles que todavía tienen lugar.
+  const abiertos = actividad.roles.filter((rol) => rol.lugares > 0);
   return (
     <article className="tarjeta">
       <div className="tarjeta__portada" style={{ background: cat.bg, color: cat.fg }}>
@@ -29,14 +31,18 @@ export default function TarjetaActividad({ actividad, guardada, coincide, onGuar
 
         <div className="se-busca">
           <span className="se-busca__titulo">Se busca</span>
-          <div className="se-busca__lista">
-            {actividad.roles.map((rol) => (
-              <div key={rol.perfil} className="rol-mini">
-                <span className="rol-mini__perfil">{rol.perfil} · {textoLugares(rol.lugares)}</span>
-                <span className="rol-mini__carrera">{textoCarrera(rol)}</span>
-              </div>
-            ))}
-          </div>
+          {abiertos.length > 0 ? (
+            <div className="se-busca__lista">
+              {abiertos.map((rol) => (
+                <div key={rol.perfil} className="rol-mini">
+                  <span className="rol-mini__perfil">{rol.perfil} · {textoLugares(rol.lugares)}</span>
+                  <span className="rol-mini__carrera">{textoCarrera(rol)}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="texto-pequeno">El equipo ya está completo.</p>
+          )}
         </div>
 
         <div className="tarjeta__pie">

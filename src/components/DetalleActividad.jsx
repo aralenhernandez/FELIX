@@ -1,21 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Icono, { ICONOS } from './Icono.jsx';
 import Enlace from './Enlace.jsx';
 import { categoriaDe } from '../data/categorias.js';
 import { fechaCorta, iniciales, textoCarrera, textoLugares } from '../utils.js';
+import { MAX_MENSAJE, rolSugerido, rolesDisponibles, textoEstado } from '../solicitudes.js';
 
-export default function DetalleActividad({ actividad, usuario, guardada, solicitada, onEntrar, onGuardar, onSolicitar }) {
-  const [uniendose, setUniendose] = useState(false);
-  const [mensaje, setMensaje] = useState('');
+export default function DetalleActividad({
+  actividad, usuario, guardada, solicitudPropia, solicitudesRecibidas,
+  onEntrar, onGuardar, onSolicitar, onAceptar, onRechazar,
+}) {
   const cat = categoriaDe(actividad.cat);
   const esMia = !!usuario && actividad.autor === usuario.correo;
-
-  const enviar = (e) => {
-    e.preventDefault();
-    onSolicitar(mensaje);
-    setUniendose(false);
-    setMensaje('');
-  };
 
   return (
     <main className="contenedor detalle">
@@ -31,7 +26,7 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
         <div className="detalle__principal">
           <section className="panel">
             <h2 className="titulo-3">De qué se trata</h2>
-            <p className="texto-cuerpo">{actividad.desc}</p>
+            <p className="texto-cuerpo texto-usuario">{actividad.desc}</p>
 
             {actividad.steps?.length > 0 && (
               <>
@@ -51,7 +46,9 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
             <div className="roles">
               {actividad.roles.map((rol) => (
                 <div key={rol.perfil} className="rol">
-                  <span className="rol__perfil">{rol.perfil} · {textoLugares(rol.lugares)}</span>
+                  <span className="rol__perfil">
+                    {rol.perfil} · {rol.lugares > 0 ? textoLugares(rol.lugares) : 'Completo'}
+                  </span>
                   <span className="rol__carrera">{textoCarrera(rol)}</span>
                   {rol.tarea && <span className="rol__tarea">{rol.tarea}</span>}
                 </div>
@@ -67,15 +64,18 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
                 <Dato etiqueta="Lugar exacto" valor={actividad.place} />
                 <Dato etiqueta="Horario" valor={actividad.when} />
               </div>
-              <span className="etiqueta-dato">Integrantes actuales</span>
-              <div className="integrantes">
-                {actividad.members.map((m) => (
-                  <div key={m} className="integrante">
-                    <span aria-hidden="true" className="avatar">{iniciales(m)}</span>
-                    <span>{m}</span>
-                  </div>
+              <h3 className="etiqueta-dato">Integrantes actuales</h3>
+              <ul className="integrantes">
+                {actividad.integrantes.map((m, i) => (
+                  <li key={`${m.nombre}-${i}`} className="integrante">
+                    <span aria-hidden="true" className="avatar">{iniciales(m.nombre)}</span>
+                    <span>
+                      {m.nombre}
+                      {m.carrera && <span className="integrante__carrera">{m.carrera}</span>}
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           ) : (
             <section className="panel panel--bloqueado">
@@ -92,7 +92,7 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
               <p className="texto-cuerpo">
                 Regístrate con tu correo institucional para ver quién organiza, dónde y cuándo, y para pedir integrarte.
               </p>
-              <button className="boton boton--naranja boton--grande" onClick={onEntrar}>
+              <button type="button" className="boton boton--naranja boton--grande" onClick={onEntrar}>
                 Regístrate para ver los detalles
               </button>
             </section>
@@ -106,40 +106,20 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
           <Linea etiqueta="Disponibles" valor={textoLugares(actividad.spots)} />
 
           {!usuario && (
-            <button className="boton boton--oscuro boton--bloque" onClick={onEntrar}>Entrar para integrarme</button>
-          )}
-          {usuario && esMia && (
-            <div role="status" className="nota nota--amarilla">
-              Tú publicaste esta actividad. Aquí verás las solicitudes para aceptar o rechazar.
-            </div>
-          )}
-          {usuario && !esMia && solicitada && (
-            <div role="status" className="nota nota--verde">
-              Solicitud enviada. Te avisaremos cuando quien organiza responda.
-            </div>
-          )}
-          {usuario && !esMia && !solicitada && !uniendose && (
-            <button className="boton boton--naranja boton--bloque" onClick={() => setUniendose(true)}>
-              Solicitar unirse
+            <button type="button" className="boton boton--oscuro boton--bloque" onClick={onEntrar}>
+              Entrar para integrarme
             </button>
           )}
-          {usuario && !esMia && !solicitada && uniendose && (
-            <form onSubmit={enviar} className="formulario-corto">
-              <label htmlFor="mensaje">Mensaje para quien organiza</label>
-              <textarea
-                id="mensaje"
-                rows={4}
-                value={mensaje}
-                onChange={(e) => setMensaje(e.target.value)}
-                placeholder="Cuéntale qué puedes aportar…"
-              />
-              <button type="submit" className="boton boton--naranja boton--bloque">Enviar solicitud</button>
-              <button type="button" className="boton boton--texto" onClick={() => setUniendose(false)}>Cancelar</button>
-            </form>
+          {esMia && (
+            <PanelSolicitudes actividad={actividad} solicitudes={solicitudesRecibidas} onAceptar={onAceptar} onRechazar={onRechazar} />
+          )}
+          {usuario && !esMia && (
+            <SolicitarUnirse actividad={actividad} usuario={usuario} solicitud={solicitudPropia} onSolicitar={onSolicitar} />
           )}
 
-          <button className="boton boton--contorno boton--bloque" onClick={onGuardar} aria-pressed={guardada}>
-            {guardada ? 'Guardado ✓' : 'Guardar en favoritos'}
+          <button type="button" className="boton boton--contorno boton--bloque boton-guardar" onClick={onGuardar} aria-pressed={guardada}>
+            <Icono trazo={ICONOS.corazon} tamano={18} relleno={guardada ? 'currentColor' : 'none'} />
+            Guardar en Mis actividades
           </button>
         </aside>
       </div>
@@ -147,11 +127,167 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
   );
 }
 
+// Para un estudiante que no organiza: muestra el estado de su solicitud o el formulario para enviarla.
+function SolicitarUnirse({ actividad, usuario, solicitud, onSolicitar }) {
+  const [abierto, setAbierto] = useState(false);
+  const [rol, setRol] = useState(() => rolSugerido(actividad, usuario.carrera));
+  const [mensaje, setMensaje] = useState('');
+  const [error, setError] = useState('');
+  const disponibles = rolesDisponibles(actividad);
+
+  if (solicitud) {
+    const clase = solicitud.estado === 'aceptada' ? 'nota nota--verde' : solicitud.estado === 'rechazada' ? 'nota nota--roja' : 'nota nota--amarilla';
+    const textos = {
+      pendiente: 'Solicitud enviada. Te avisaremos aquí cuando quien organiza responda.',
+      aceptada: 'Te aceptaron en esta actividad. Quien organiza te escribirá a tu correo institucional.',
+      rechazada: 'Esta vez no te aceptaron. Puedes buscar otra actividad en el catálogo.',
+    };
+    return (
+      <div className="estado-solicitud">
+        <p role="status" className={clase}>{textos[solicitud.estado]}</p>
+        <p className="texto-pequeno">Aplicaste a: {solicitud.rol}</p>
+        {solicitud.mensaje && <p className="mensaje-solicitud texto-usuario">{solicitud.mensaje}</p>}
+      </div>
+    );
+  }
+
+  if (disponibles.length === 0) {
+    return <p className="nota nota--amarilla">Esta actividad ya completó su equipo.</p>;
+  }
+
+  if (!abierto) {
+    return (
+      <button type="button" className="boton boton--naranja boton--bloque" onClick={() => setAbierto(true)}>
+        Solicitar unirse
+      </button>
+    );
+  }
+
+  const enviar = (e) => {
+    e.preventDefault();
+    if (!mensaje.trim()) {
+      setError('Escribe un mensaje breve: qué te interesa y qué puedes aportar.');
+      document.getElementById('mensaje-solicitud')?.focus();
+      return;
+    }
+    onSolicitar({ rol, mensaje });
+  };
+
+  return (
+    <form onSubmit={enviar} className="formulario-corto" noValidate>
+      {disponibles.length > 1 && (
+        <div className="campo">
+          <label htmlFor="rol-solicitud">Perfil al que aplicas</label>
+          <select id="rol-solicitud" value={rol} onChange={(e) => setRol(e.target.value)}>
+            {disponibles.map((r) => <option key={r.perfil} value={r.perfil}>{r.perfil}</option>)}
+          </select>
+        </div>
+      )}
+      <div className="campo">
+        <label htmlFor="mensaje-solicitud">Mensaje para quien organiza</label>
+        <textarea
+          id="mensaje-solicitud"
+          rows={4}
+          maxLength={MAX_MENSAJE}
+          value={mensaje}
+          onChange={(e) => {
+            setMensaje(e.target.value);
+            if (error) setError('');
+          }}
+          placeholder="Qué te interesa de la actividad y qué puedes aportar"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'error-mensaje-solicitud' : undefined}
+        />
+        {error && <p id="error-mensaje-solicitud" className="error-campo">{error}</p>}
+      </div>
+      <button type="submit" className="boton boton--naranja boton--bloque">Enviar solicitud</button>
+      <button type="button" className="boton boton--texto" onClick={() => setAbierto(false)}>Cancelar</button>
+    </form>
+  );
+}
+
+// Para quien organiza: solicitudes pendientes con Aceptar y Rechazar, y debajo las ya respondidas.
+function PanelSolicitudes({ actividad, solicitudes, onAceptar, onRechazar }) {
+  const titulo = useRef(null);
+  const pendientes = solicitudes.filter((s) => s.estado === 'pendiente');
+  const respondidas = solicitudes.filter((s) => s.estado !== 'pendiente');
+
+  // El botón pulsado desaparece al responder; el foco pasa al título del panel para no perderse.
+  const responder = (accion, id) => {
+    accion(id);
+    requestAnimationFrame(() => titulo.current?.focus());
+  };
+
+  return (
+    <section className="solicitudes" aria-labelledby="titulo-solicitudes">
+      <h2 id="titulo-solicitudes" className="titulo-4" ref={titulo} tabIndex={-1}>
+        Solicitudes{pendientes.length > 0 && ` (${pendientes.length} ${pendientes.length === 1 ? 'pendiente' : 'pendientes'})`}
+      </h2>
+      {solicitudes.length === 0 && <p className="texto-pequeno">Aún no hay solicitudes para esta actividad.</p>}
+
+      {pendientes.length > 0 && (
+        <ul className="solicitudes__lista">
+          {pendientes.map((s) => {
+            const rol = actividad.roles.find((r) => r.perfil === s.rol);
+            const sinLugar = !rol || rol.lugares <= 0;
+            return (
+              <li key={s.id} className="solicitud">
+                <div className="solicitud__encabezado">
+                  <strong>{s.solicitante.nombre}</strong>
+                  {s.ejemplo && <span className="pastilla pastilla--azul">Solicitud de ejemplo</span>}
+                </div>
+                <p className="texto-pequeno">
+                  {[s.solicitante.carrera, s.solicitante.campus].filter(Boolean).join(' · ')}
+                </p>
+                <p className="texto-pequeno">Aplica a: {s.rol}</p>
+                {s.mensaje && <p className="mensaje-solicitud texto-usuario">{s.mensaje}</p>}
+                {sinLugar && <p className="texto-pequeno">El perfil {s.rol} ya está completo.</p>}
+                <div className="solicitud__acciones">
+                  <button
+                    type="button"
+                    className="boton boton--oscuro"
+                    disabled={sinLugar}
+                    onClick={() => responder(onAceptar, s.id)}
+                    aria-label={`Aceptar a ${s.solicitante.nombre}`}
+                  >
+                    Aceptar
+                  </button>
+                  <button
+                    type="button"
+                    className="boton boton--contorno"
+                    onClick={() => responder(onRechazar, s.id)}
+                    aria-label={`Rechazar a ${s.solicitante.nombre}`}
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {respondidas.length > 0 && (
+        <>
+          <h3 className="etiqueta-dato">Respondidas</h3>
+          <ul className="solicitudes__respondidas">
+            {respondidas.map((s) => (
+              <li key={s.id}>
+                {s.solicitante.nombre} · {s.rol} · <span className={`estado estado--${s.estado}`}>{textoEstado[s.estado]}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Dato({ etiqueta, valor }) {
   return (
     <div className="dato">
       <span className="etiqueta-dato">{etiqueta}</span>
-      <span className="dato__valor">{valor}</span>
+      <span className="dato__valor texto-usuario">{valor}</span>
     </div>
   );
 }

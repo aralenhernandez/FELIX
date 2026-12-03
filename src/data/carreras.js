@@ -31,5 +31,9 @@ export const carreras = listaCarreras
   .map((c) => c.nombre)
   .sort((a, b) => a.localeCompare(b, 'es'));
 
+// Nombre de la carrera sin el grado, para usarlo dentro de una frase: "Lic. en Diseño Gráfico" da "Diseño Gráfico".
+export const carreraCorta = (carrera) =>
+  carrera.replace(/^Lic\. en /, '').replace(/^Ing\. en /, 'Ingeniería en ').replace(/^Ing\. /, 'Ingeniería ');
+
 export const facultadDe = (carrera) =>
   listaCarreras.find((c) => c.nombre === carrera)?.facultad ?? '';

@@ -47,7 +47,7 @@ export default function Publicar({ usuario, onPublicar }) {
       place: 'Por definir',
       when: 'Por definir',
       roles: rolesValidos,
-      members: [usuario.nombre],
+      integrantes: [{ nombre: usuario.nombre, carrera: usuario.carrera }],
     });
   };
 

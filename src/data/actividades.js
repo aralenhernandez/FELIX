@@ -3,6 +3,7 @@
 // roles: cada perfil que se busca, con su carrera, lugares y lo que hará esa persona.
 // fechaISO: fecha real en formato AAAA-MM-DD. dias: de 'lun' a 'dom'.
 // franja: 'manana' (de 7 a 12 h), 'tarde' (de 12 a 17 h) o 'noche' (de 17 a 21 h), según la hora de inicio.
+// integrantes: quienes ya forman parte del equipo, con su carrera. La primera persona es quien organiza.
 export const actividadesIniciales = [
   {
     "id": 1,
@@ -42,10 +43,19 @@ export const actividadesIniciales = [
         "tarea": "Armarás el modelo de negocio y el pitch de 3 minutos que se presenta al jurado."
       }
     ],
-    "members": [
-      "Daniela R.",
-      "Iván M.",
-      "Sofía T."
+    "integrantes": [
+      {
+        "nombre": "Daniela R.",
+        "carrera": "Ing. en Ciencias de la Computación"
+      },
+      {
+        "nombre": "Iván M.",
+        "carrera": "Lic. en Ciencias de la Computación"
+      },
+      {
+        "nombre": "Sofía T.",
+        "carrera": "Ing. en Tecnologías de la Información"
+      }
     ]
   },
   {
@@ -92,9 +102,15 @@ export const actividadesIniciales = [
         "tarea": "Crearás la campaña para invitar a estudiantes a probar la app y comunicar los resultados."
       }
     ],
-    "members": [
-      "Marco B.",
-      "Lucía P."
+    "integrantes": [
+      {
+        "nombre": "Marco B.",
+        "carrera": "Ing. en Ciencias de la Computación"
+      },
+      {
+        "nombre": "Lucía P.",
+        "carrera": "Lic. en Ciencias de la Computación"
+      }
     ]
   },
   {
@@ -134,10 +150,19 @@ export const actividadesIniciales = [
         "tarea": "Construirás el sitio web del evento con el programa, el mapa de stands y el registro de asistentes."
       }
     ],
-    "members": [
-      "Renata G.",
-      "Paulo S.",
-      "Karla V."
+    "integrantes": [
+      {
+        "nombre": "Renata G.",
+        "carrera": "Lic. en Diseño Gráfico"
+      },
+      {
+        "nombre": "Paulo S.",
+        "carrera": "Lic. en Diseño Gráfico"
+      },
+      {
+        "nombre": "Karla V.",
+        "carrera": "Lic. en Arquitectura"
+      }
     ]
   },
   {
@@ -189,9 +214,15 @@ export const actividadesIniciales = [
         "tarea": "Elaborarás el presupuesto, el punto de equilibrio y las proyecciones a 3 años."
       }
     ],
-    "members": [
-      "Andrés C.",
-      "Mónica L."
+    "integrantes": [
+      {
+        "nombre": "Andrés C.",
+        "carrera": "Lic. en Administración de Empresas"
+      },
+      {
+        "nombre": "Mónica L.",
+        "carrera": "Lic. en Administración de Empresas"
+      }
     ]
   },
   {
@@ -231,10 +262,19 @@ export const actividadesIniciales = [
         "tarea": "Limpiarás los datos, harás las gráficas y las pruebas estadísticas para comparar los cultivos."
       }
     ],
-    "members": [
-      "Fernanda O.",
-      "Diego H.",
-      "Ana J."
+    "integrantes": [
+      {
+        "nombre": "Fernanda O.",
+        "carrera": "Lic. en Biología"
+      },
+      {
+        "nombre": "Diego H.",
+        "carrera": "Lic. en Biología"
+      },
+      {
+        "nombre": "Ana J.",
+        "carrera": "Ing. Ambiental"
+      }
     ]
   },
   {
@@ -280,9 +320,15 @@ export const actividadesIniciales = [
         "tarea": "Tocarás guitarra, jarana o violín; se requiere leer partitura básica."
       }
     ],
-    "members": [
-      "Julián E.",
-      "Mariana F."
+    "integrantes": [
+      {
+        "nombre": "Julián E.",
+        "carrera": "Lic. en Música"
+      },
+      {
+        "nombre": "Mariana F.",
+        "carrera": "Lic. en Psicología"
+      }
     ]
   },
   {
@@ -322,10 +368,19 @@ export const actividadesIniciales = [
         "tarea": "Arbitrarás los partidos y llevarás el registro de goles y tarjetas."
       }
     ],
-    "members": [
-      "Óscar N.",
-      "Valeria D.",
-      "Hugo R."
+    "integrantes": [
+      {
+        "nombre": "Óscar N.",
+        "carrera": "Lic. en Cultura Física"
+      },
+      {
+        "nombre": "Valeria D.",
+        "carrera": "Lic. en Derecho"
+      },
+      {
+        "nombre": "Hugo R.",
+        "carrera": "Lic. en Medicina"
+      }
     ]
   },
   {
@@ -359,8 +414,11 @@ export const actividadesIniciales = [
         "tarea": "Asistirás a la sesión en línea con computadora y crearás tu propio prototipo de tres pantallas."
       }
     ],
-    "members": [
-      "Arely C."
+    "integrantes": [
+      {
+        "nombre": "Arely C.",
+        "carrera": "Ing. en Ciencias de la Computación"
+      }
     ]
   },
   {
@@ -394,10 +452,19 @@ export const actividadesIniciales = [
         "tarea": "Programarás el control PID del robot en C y lo ajustarás en las pruebas de pista."
       }
     ],
-    "members": [
-      "Emilio Z.",
-      "Regina A.",
-      "Tomás K."
+    "integrantes": [
+      {
+        "nombre": "Emilio Z.",
+        "carrera": "Ing. Mecatrónica"
+      },
+      {
+        "nombre": "Regina A.",
+        "carrera": "Ing. en Electrónica"
+      },
+      {
+        "nombre": "Tomás K.",
+        "carrera": "Ing. Mecatrónica"
+      }
     ]
   }
 ];

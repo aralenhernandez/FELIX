@@ -1,7 +1,8 @@
 import { categorias } from './data/categorias.js';
 import { CUALQUIER_CARRERA, carreras } from './data/carreras.js';
 import { DIAS, FRANJAS, esCorreoBUAP } from './utils.js';
-import { limpiarPerfil, validarDatosPerfil, validarPreferencias } from './perfil.js';
+import { CAMPUS_PERFIL, limpiarPerfil, validarDatosPerfil, validarPreferencias } from './perfil.js';
+import { ESTADOS, MAX_MENSAJE } from './solicitudes.js';
 
 // Persistencia en localStorage. Todo lo que se lee se valida campo por campo: si el contenido
 // se corrompe o alguien lo edita a mano, se descarta lo inválido y la aplicación sigue funcionando.
@@ -10,11 +11,12 @@ const CLAVE = 'fenix:v1';
 const VERSION = 1;
 const MAX_PUBLICADAS = 50;
 const MAX_IDS = 500;
+const MAX_SOLICITUDES = 500;
 
 export const TIPOS = ['Proyecto', 'Evento', 'Concurso'];
 export const CAMPUS = ['CU', 'CU2', 'Centro', 'En línea'];
 
-export const estadoVacio = () => ({ usuario: null, publicadas: [], guardadas: [], solicitadas: [] });
+export const estadoVacio = () => ({ usuario: null, publicadas: [], guardadas: [], solicitudes: [] });
 
 const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -42,8 +44,8 @@ function limpiarRol(r) {
   if (!esObjeto(r)) return null;
   const perfil = texto(r.perfil, 80);
   const carrera = texto(r.carrera, 100);
-  const lugares = entero(r.lugares, 1, 50);
-  if (!perfil || !lugares) return null;
+  const lugares = entero(r.lugares, 0, 50);
+  if (!perfil || lugares === null) return null;
   return {
     perfil,
     carrera: carreras.includes(carrera) ? carrera : CUALQUIER_CARRERA,
@@ -80,7 +82,44 @@ export function limpiarActividad(a) {
     place: texto(a.place, 160),
     when: texto(a.when, 120),
     roles,
-    members: lista(a.members).map((m) => texto(m, 60)).filter(Boolean).slice(0, 50),
+    integrantes: limpiarIntegrantes(a),
+  };
+}
+
+function limpiarIntegrantes(a) {
+  // Las versiones anteriores guardaban solo nombres en "members"; se convierten sin carrera.
+  const origen = Array.isArray(a.integrantes) ? a.integrantes : lista(a.members).map((nombre) => ({ nombre, carrera: '' }));
+  return origen
+    .filter(esObjeto)
+    .map((i) => ({ nombre: texto(i.nombre, 60), carrera: carreras.includes(i.carrera) ? i.carrera : '' }))
+    .filter((i) => i.nombre)
+    .slice(0, 60);
+}
+
+const ID_SOLICITUD = /^[A-Za-z0-9-]{1,64}$/;
+
+function limpiarSolicitud(s) {
+  if (!esObjeto(s) || typeof s.id !== 'string' || !ID_SOLICITUD.test(s.id)) return null;
+  const actividadId = entero(s.actividadId, 1, Number.MAX_SAFE_INTEGER);
+  const fecha = typeof s.fecha === 'string' && !Number.isNaN(Date.parse(s.fecha)) ? new Date(s.fecha).toISOString() : null;
+  const p = esObjeto(s.solicitante) ? s.solicitante : {};
+  const nombre = texto(p.nombre, 60);
+  if (!actividadId || !fecha || !nombre || !ESTADOS.includes(s.estado)) return null;
+  const correo = typeof p.correo === 'string' && esCorreoBUAP(p.correo) ? p.correo.trim().toLowerCase() : undefined;
+  return {
+    id: s.id,
+    actividadId,
+    rol: texto(s.rol, 80),
+    mensaje: texto(s.mensaje, MAX_MENSAJE),
+    estado: s.estado,
+    fecha,
+    solicitante: {
+      nombre,
+      carrera: carreras.includes(p.carrera) ? p.carrera : '',
+      campus: CAMPUS_PERFIL.includes(p.campus) ? p.campus : '',
+      ...(correo ? { correo } : {}),
+    },
+    ejemplo: s.ejemplo === true,
   };
 }
 
@@ -94,7 +133,7 @@ export function cargarEstado() {
       usuario: limpiarUsuario(datos.usuario),
       publicadas: lista(datos.publicadas).map(limpiarActividad).filter(Boolean).slice(0, MAX_PUBLICADAS),
       guardadas: idsValidos(datos.guardadas),
-      solicitadas: idsValidos(datos.solicitadas),
+      solicitudes: lista(datos.solicitudes).map(limpiarSolicitud).filter(Boolean).slice(0, MAX_SOLICITUDES),
     };
   } catch {
     // JSON inválido o almacenamiento bloqueado (por ejemplo, en modo privado): se empieza de cero.

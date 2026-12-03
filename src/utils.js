@@ -8,7 +8,7 @@ export const iniciales = (nombre) =>
     .slice(0, 2)
     .toUpperCase();
 
-export const textoLugares = (n) => (n === 1 ? '1 lugar' : `${n} lugares`);
+export const textoLugares = (n) => (n === 0 ? 'Sin lugares' : n === 1 ? '1 lugar' : `${n} lugares`);
 
 export const textoCarrera = (rol) => {
   const carrera = rol.carrera === 'Cualquier carrera' ? 'cualquier carrera' : rol.carrera;
