@@ -9,6 +9,7 @@ import Publicar from './components/Publicar.jsx';
 import MisActividades from './components/MisActividades.jsx';
 import { actividadesIniciales } from './data/actividades.js';
 import { nombreDesdeCorreo } from './utils.js';
+import { FILTROS_VACIOS } from './filtros.js';
 
 // Pantallas: 'inicio' | 'detalle' | 'registro' | 'publicar' | 'mis'
 export default function App() {
@@ -16,6 +17,8 @@ export default function App() {
   const [actividades, setActividades] = useState(actividadesIniciales);
   const [usuario, setUsuario] = useState(null); // { nombre, correo, intereses }
   const [busqueda, setBusqueda] = useState('');
+  // Los filtros viven aquí para que sigan igual al volver del detalle al catálogo.
+  const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [seleccionada, setSeleccionada] = useState(null);
   const [destino, setDestino] = useState(null); // a dónde volver después de registrarse
   const [guardadas, setGuardadas] = useState([]);
@@ -84,11 +87,14 @@ export default function App() {
           <Catalogo
             actividades={actividades}
             busqueda={busqueda}
+            filtros={filtros}
             usuario={usuario}
             guardadas={guardadas}
+            onFiltrar={setFiltros}
             onAbrir={abrir}
             onGuardar={alternarGuardado}
-            onLimpiar={() => setBusqueda('')}
+            onLimpiarBusqueda={() => setBusqueda('')}
+            onPublicar={() => pedirCuenta('publicar')}
           />
         </main>
       )}

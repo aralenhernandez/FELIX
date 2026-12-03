@@ -118,7 +118,35 @@ button { cursor: pointer; }
 /* ----- Catálogo ----- */
 .catalogo { display: flex; flex-direction: column; gap: 24px; padding-top: 36px; padding-bottom: 72px; }
 .catalogo__encabezado { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px; }
+.catalogo__conteo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.catalogo__cuerpo { display: flex; flex-direction: column; gap: 24px; }
+.catalogo__resultados { min-width: 0; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 24px; }
+.vacio__acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* Filtros: columna fija en escritorio; panel plegable debajo de 900 px. */
+.filtros { min-width: 0; }
+.filtros__alternar { width: 100%; }
+.filtros__panel {
+  display: none; flex-direction: column; gap: 16px; margin-top: 16px;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: 12px; padding: 16px;
+}
+.filtros--abierto .filtros__panel { display: flex; }
+.filtros__titulo { margin: 0; font-size: 1rem; font-weight: 700; }
+.filtros__grupo { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; }
+.filtros__grupo legend { padding: 0; margin-bottom: 4px; font-weight: 700; font-size: 15px; }
+.filtros__opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 100%), 1fr)); column-gap: 16px; }
+.casilla { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; min-width: 0; }
+.casilla input { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; accent-color: var(--azul-noche); cursor: pointer; }
+.casilla span { min-width: 0; overflow-wrap: break-word; }
+.casilla--interruptor { padding: 8px 12px; border-radius: 8px; background: var(--verde-suave); font-weight: 600; }
+
+@media (min-width: 900px) {
+  .catalogo__cuerpo { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .filtros__alternar, .filtros__ver { display: none; }
+  .filtros__panel { display: flex; margin-top: 0; }
+  .filtros__opciones { grid-template-columns: minmax(0, 1fr); }
+}
 .vacio {
   background: var(--blanco); border: 1px dashed var(--borde-fuerte); border-radius: 20px; padding: 40px 24px;
   text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
