@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icono, { ICONOS } from './Icono.jsx';
 import { categoriaDe } from '../data/categorias.js';
-import { iniciales, textoCarrera, textoLugares } from '../utils.js';
+import { fechaCorta, iniciales, textoCarrera, textoLugares } from '../utils.js';
 
 export default function DetalleActividad({ actividad, usuario, guardada, solicitada, onVolver, onEntrar, onGuardar, onSolicitar }) {
   const [uniendose, setUniendose] = useState(false);
@@ -99,7 +99,7 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
         </div>
 
         <aside className="panel detalle__lateral">
-          <Linea etiqueta="Fecha" valor={actividad.date} />
+          <Linea etiqueta="Fecha" valor={fechaCorta(actividad.fechaISO)} />
           <Linea etiqueta="Campus" valor={actividad.campus} />
           <Linea etiqueta="Facultad" valor={actividad.fac} />
           <Linea etiqueta="Disponibles" valor={textoLugares(actividad.spots)} />

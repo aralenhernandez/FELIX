@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Icono, { ICONOS } from './Icono.jsx';
 import { categorias } from '../data/categorias.js';
+import { hoyISO } from '../utils.js';
 
 const rolVacio = () => ({ perfil: '', carrera: '', lugares: 1, tarea: '' });
 
@@ -38,7 +39,7 @@ export default function Publicar({ usuario, onPublicar }) {
       title: titulo.trim(),
       fac: 'Tu facultad',
       campus,
-      date: fecha.trim() || 'Por definir',
+      fechaISO: fecha || null,
       spots: rolesValidos.reduce((t, r) => t + r.lugares, 0),
       desc: desc.trim(),
       steps: [],
@@ -87,7 +88,7 @@ export default function Publicar({ usuario, onPublicar }) {
           </div>
           <div className="campo">
             <label htmlFor="fecha">Fecha</label>
-            <input id="fecha" value={fecha} onChange={(e) => setFecha(e.target.value)} placeholder="Ej. 15 dic" />
+            <input id="fecha" type="date" min={hoyISO()} value={fecha} onChange={(e) => setFecha(e.target.value)} />
           </div>
         </div>
 

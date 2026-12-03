@@ -1,6 +1,8 @@
 // Actividades de EJEMPLO para el prototipo (no son convocatorias oficiales).
 // Para agregar una, copia un objeto y cambia sus datos.
 // roles: cada perfil que se busca, con su carrera, lugares y lo que hará esa persona.
+// fechaISO: fecha real en formato AAAA-MM-DD. dias: de 'lun' a 'dom'.
+// franja: 'manana' (de 7 a 12 h), 'tarde' (de 12 a 17 h) o 'noche' (de 17 a 21 h), según la hora de inicio.
 export const actividadesIniciales = [
   {
     "id": 1,
@@ -9,7 +11,12 @@ export const actividadesIniciales = [
     "title": "Hackatón de soluciones para el campus",
     "fac": "Ciencias de la Computación",
     "campus": "CU",
-    "date": "4 dic",
+    "fechaISO": "2026-12-10",
+    "dias": [
+      "mar",
+      "jue"
+    ],
+    "franja": "tarde",
     "spots": 2,
     "desc": "Participaremos en un hackatón de 24 horas organizado en la Facultad de Ciencias de la Computación. Nuestra idea es una aplicación que ayude a ubicar salones, oficinas y servicios dentro de CU, porque muchos estudiantes de nuevo ingreso se pierden en sus primeras semanas. Ya tenemos la parte de programación cubierta; nos falta quien diseñe la experiencia y quien defienda la idea frente al jurado.",
     "steps": [
@@ -48,9 +55,14 @@ export const actividadesIniciales = [
     "title": "App para rutas del transporte universitario",
     "fac": "Ciencias de la Computación",
     "campus": "CU2",
-    "date": "3 dic",
+    "fechaISO": "2026-12-07",
+    "dias": [
+      "lun",
+      "mie"
+    ],
+    "franja": "tarde",
     "spots": 3,
-    "desc": "Proyecto integrador de la materia de Ingeniería de Software. Vamos a diseñar una aplicación que muestre en tiempo real los horarios y rutas del transporte universitario entre CU y CU2, ya que en nuestra encuesta el 60% dijo que los traslados le complican trabajar en equipo. Buscamos compañeros de otras carreras para que la solución no se quede solo en lo técnico.",
+    "desc": "Proyecto integrador de la materia de Ingeniería de Software. Vamos a diseñar una aplicación que muestre en tiempo real los horarios y rutas del transporte universitario entre CU y CU2, ya que en nuestra encuesta el 60.5 % dijo que los horarios y traslados son su mayor problema al trabajar en equipo. Buscamos compañeros de otras carreras para que la solución no se quede solo en lo técnico.",
     "steps": [
       "Encuestar a estudiantes que viajan entre CU y CU2",
       "Mapear rutas, paradas y horarios actuales",
@@ -92,7 +104,11 @@ export const actividadesIniciales = [
     "title": "Identidad visual para feria de emprendimiento",
     "fac": "Arquitectura",
     "campus": "CU",
-    "date": "5 dic",
+    "fechaISO": "2026-12-11",
+    "dias": [
+      "vie"
+    ],
+    "franja": "manana",
     "spots": 2,
     "desc": "Vamos a crear la identidad visual completa de la Feria de Emprendimiento Estudiantil de principios de diciembre: logotipo, carteles, señalética para los stands y un sitio web sencillo con el programa del evento. El diseño ya está avanzado; necesitamos completar el equipo para tener textos claros y la página publicada a tiempo.",
     "steps": [
@@ -131,7 +147,11 @@ export const actividadesIniciales = [
     "title": "Plan de negocio: cafetería sustentable",
     "fac": "Administración",
     "campus": "CU",
-    "date": "9 dic",
+    "fechaISO": "2026-12-09",
+    "dias": [
+      "mie"
+    ],
+    "franja": "noche",
     "spots": 4,
     "desc": "Proyecto de la materia de Formulación de Proyectos de Inversión. Desarrollaremos el plan de negocio de una cafetería dentro del campus que use insumos de productores locales, vasos reutilizables y reduzca el desperdicio de comida. El plan se presentará en el concurso de emprendimiento de la facultad, así que necesitamos que sea viable en lo financiero, lo ambiental y lo gastronómico.",
     "steps": [
@@ -181,7 +201,11 @@ export const actividadesIniciales = [
     "title": "Huerto experimental con sensores",
     "fac": "Ciencias Biológicas",
     "campus": "CU2",
-    "date": "2 dic",
+    "fechaISO": "2026-12-05",
+    "dias": [
+      "sab"
+    ],
+    "franja": "manana",
     "spots": 2,
     "desc": "Proyecto de investigación en el invernadero del Ecocampus Valsequillo. Comparamos el crecimiento de tres cultivos con distintos niveles de riego, y para eso queremos medir humedad y temperatura de forma automática cada hora. Ya tenemos las plantas y el espacio; nos faltan los sensores y quien interprete los datos al final del semestre.",
     "steps": [
@@ -220,7 +244,11 @@ export const actividadesIniciales = [
     "title": "Ensamble de música latinoamericana",
     "fac": "Artes",
     "campus": "Centro",
-    "date": "11 dic",
+    "fechaISO": "2026-12-17",
+    "dias": [
+      "jue"
+    ],
+    "franja": "noche",
     "spots": 6,
     "desc": "Ensamble abierto para montar tres piezas de música latinoamericana (un son jarocho, una cumbia y un bolero) y presentarlas en el festival cultural de diciembre en el Complejo Cultural Universitario. No hace falta ser de Artes: basta con tocar un instrumento o cantar y comprometerse a ensayar una vez por semana.",
     "steps": [
@@ -264,7 +292,11 @@ export const actividadesIniciales = [
     "title": "Torneo relámpago de fútbol 7 interfacultades",
     "fac": "Cultura Física",
     "campus": "CU",
-    "date": "6 dic",
+    "fechaISO": "2026-12-06",
+    "dias": [
+      "dom"
+    ],
+    "franja": "manana",
     "spots": 5,
     "desc": "Torneo relámpago de fútbol 7 con equipos mixtos formados por estudiantes de distintas facultades, para que la gente se conozca fuera del salón. Se juega en una sola mañana con partidos de 20 minutos. Si vienes sin equipo, te integramos a uno; también buscamos apoyo para arbitrar los partidos.",
     "steps": [
@@ -303,7 +335,11 @@ export const actividadesIniciales = [
     "title": "Taller: crea tu primer prototipo navegable",
     "fac": "Ciencias de la Computación",
     "campus": "En línea",
-    "date": "3 dic",
+    "fechaISO": "2027-01-14",
+    "dias": [
+      "jue"
+    ],
+    "franja": "noche",
     "spots": 12,
     "desc": "Sesión práctica en línea de dos horas para aprender a convertir una idea en un prototipo navegable, aunque nunca hayas usado una herramienta de diseño. Trabajaremos sobre un ejemplo real y al final cada participante tendrá su propio prototipo de tres pantallas para usar en sus proyectos o concursos.",
     "steps": [
@@ -334,7 +370,11 @@ export const actividadesIniciales = [
     "title": "Robot seguidor de línea para concurso",
     "fac": "Electrónica",
     "campus": "CU2",
-    "date": "12 dic",
+    "fechaISO": "2026-12-15",
+    "dias": [
+      "mar"
+    ],
+    "franja": "tarde",
     "spots": 1,
     "desc": "Vamos a competir en el concurso regional de robots seguidores de línea en diciembre. Ya tenemos el chasis, los motores y los sensores infrarrojos montados; falta programar el control para que el robot siga la pista a buena velocidad sin salirse en las curvas, y hacer pruebas en una pista igual a la del concurso.",
     "steps": [

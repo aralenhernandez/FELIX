@@ -1,5 +1,6 @@
 import Icono from './Icono.jsx';
 import { categoriaDe } from '../data/categorias.js';
+import { fechaCorta } from '../utils.js';
 
 export default function MisActividades({ actividades, guardadas, solicitadas, onAbrir, onExplorar }) {
   const mias = actividades.filter((a) => a.mia || guardadas.includes(a.id) || solicitadas.includes(a.id));
@@ -23,7 +24,7 @@ export default function MisActividades({ actividades, guardadas, solicitadas, on
               </span>
               <div className="fila-actividad__texto">
                 <h2 className="titulo-4">{a.title}</h2>
-                <span className="texto-tenue">{a.date} · {a.campus}</span>
+                <span className="texto-tenue">{fechaCorta(a.fechaISO)} · {a.campus}</span>
               </div>
               <span className="pastilla pastilla--azul">{estado(a)}</span>
               <button className="boton boton--oscuro" onClick={() => onAbrir(a.id)} aria-label={`Abrir ${a.title}`}>Abrir</button>
