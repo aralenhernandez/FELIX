@@ -1,36 +1,84 @@
-import { useState } from 'react';
-import Icono from './Icono.jsx';
-import { categorias } from '../data/categorias.js';
-import { esCorreoBUAP } from '../utils.js';
+import { useEffect, useRef, useState } from 'react';
+import CamposPerfil from './CamposPerfil.jsx';
+import PreferenciasPerfil from './PreferenciasPerfil.jsx';
+import { esCorreoBUAP, nombreDesdeCorreo } from '../utils.js';
+import { enfocarPrimerError, limpiarPerfil, perfilVacio, validarDatosPerfil, validarPreferencias } from '../perfil.js';
 
-// Registro en dos pasos: 1) correo institucional, 2) intereses.
-// Es simulado: no se envía ningún dato.
+const TOTAL_PASOS = 3;
+
+// Registro en tres pasos: 1) correo institucional, 2) perfil, 3) disponibilidad e intereses.
+// Es simulado: no se envía ningún dato. Lo escrito se conserva al regresar de un paso a otro.
 export default function Registro({ onTerminar, onCancelar }) {
   const [paso, setPaso] = useState(1);
   const [correo, setCorreo] = useState('');
-  const [error, setError] = useState(false);
-  const [intereses, setIntereses] = useState([]);
+  const [errorCorreo, setErrorCorreo] = useState(false);
+  const [datos, setDatos] = useState(perfilVacio());
+  const [errores, setErrores] = useState({});
+  const titulo = useRef(null);
+  const primerRender = useRef(true);
 
-  const continuar = (e) => {
-    e.preventDefault();
-    if (!esCorreoBUAP(correo)) {
-      setError(true);
+  // Al cambiar de paso, el foco va al título para que el lector de pantalla anuncie el nuevo paso.
+  useEffect(() => {
+    if (primerRender.current) {
+      primerRender.current = false;
       return;
     }
-    setError(false);
-    setPaso(2);
     window.scrollTo(0, 0);
+    titulo.current?.focus();
+  }, [paso]);
+
+  const cambiar = (campo, valor) => {
+    setDatos((d) => ({ ...d, [campo]: valor }));
+    if (errores[campo]) setErrores(({ [campo]: _, ...resto }) => resto);
   };
 
-  const alternar = (id) =>
-    setIntereses((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const irAlPaso = (n) => {
+    setErrores({});
+    setPaso(n);
+  };
+
+  const continuarCorreo = (e) => {
+    e.preventDefault();
+    if (!esCorreoBUAP(correo)) {
+      setErrorCorreo(true);
+      requestAnimationFrame(() => document.getElementById('correo')?.focus());
+      return;
+    }
+    setErrorCorreo(false);
+    // El nombre se prellena desde el correo, salvo que el estudiante ya lo haya cambiado.
+    const sugerido = nombreDesdeCorreo(correo);
+    setDatos((d) => (d.nombre.trim() === '' || d.nombreSugerido === d.nombre ? { ...d, nombre: sugerido, nombreSugerido: sugerido } : d));
+    irAlPaso(2);
+  };
+
+  const continuarPerfil = (e) => {
+    e.preventDefault();
+    const encontrados = validarDatosPerfil(datos);
+    setErrores(encontrados);
+    if (Object.keys(encontrados).length > 0) return enfocarPrimerError(encontrados);
+    irAlPaso(3);
+  };
+
+  const terminar = (e) => {
+    e.preventDefault();
+    const encontrados = validarPreferencias(datos);
+    setErrores(encontrados);
+    if (Object.keys(encontrados).length > 0) return enfocarPrimerError(encontrados);
+    onTerminar({ correo: correo.trim().toLowerCase(), ...limpiarPerfil(datos) });
+  };
+
+  const encabezado = (texto) => (
+    <>
+      <p className="etiqueta-paso">Paso {paso} de {TOTAL_PASOS}</p>
+      <h1 className="titulo-2" ref={titulo} tabIndex={-1}>{texto}</h1>
+    </>
+  );
 
   if (paso === 1) {
     return (
       <main className="contenedor contenedor--angosto">
-        <form className="panel panel--formulario" onSubmit={continuar} noValidate>
-          <p className="etiqueta-paso">Paso 1 de 2</p>
-          <h1 className="titulo-2">Entra con tu cuenta BUAP</h1>
+        <form className="panel panel--formulario" onSubmit={continuarCorreo} noValidate>
+          {encabezado('Entra con tu cuenta BUAP')}
           <p className="texto-cuerpo">
             Solo usamos tu correo institucional para confirmar que eres estudiante. Nadie verá tu matrícula ni tu teléfono.
           </p>
@@ -43,15 +91,15 @@ export default function Registro({ onTerminar, onCancelar }) {
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
               placeholder="nombre.apellido@alumno.buap.mx"
-              aria-invalid={error}
-              aria-describedby={error ? 'error-correo' : undefined}
+              aria-invalid={errorCorreo}
+              aria-describedby={errorCorreo ? 'error-correo' : undefined}
             />
+            {errorCorreo && (
+              <p id="error-correo" role="alert" className="error-campo">
+                Usa un correo que termine en @alumno.buap.mx o @alm.buap.mx.
+              </p>
+            )}
           </div>
-          {error && (
-            <p id="error-correo" role="alert" className="nota nota--roja">
-              Usa un correo que termine en @alumno.buap.mx o @alm.buap.mx.
-            </p>
-          )}
           <button type="submit" className="boton boton--naranja boton--grande boton--bloque">Continuar</button>
           <button type="button" className="boton boton--texto" onClick={onCancelar}>Seguir explorando sin cuenta</button>
           <p className="texto-pequeno">Prototipo: el inicio de sesión es simulado y no se envía ningún dato.</p>
@@ -60,35 +108,33 @@ export default function Registro({ onTerminar, onCancelar }) {
     );
   }
 
+  if (paso === 2) {
+    return (
+      <main className="contenedor contenedor--angosto">
+        <form className="panel panel--formulario" onSubmit={continuarPerfil} noValidate>
+          {encabezado('Tu perfil')}
+          <p className="texto-cuerpo">Esto es lo que verá quien organiza una actividad cuando le pidas unirte.</p>
+          <CamposPerfil datos={datos} errores={errores} onCambio={cambiar} />
+          <div className="acciones-paso">
+            <button type="button" className="boton boton--contorno" onClick={() => irAlPaso(1)}>Regresar</button>
+            <button type="submit" className="boton boton--naranja">Continuar</button>
+          </div>
+        </form>
+      </main>
+    );
+  }
+
   return (
-    <main className="contenedor contenedor--angosto">
-      <div className="panel panel--formulario">
-        <p className="etiqueta-paso">Paso 2 de 2</p>
-        <h1 className="titulo-2">¿Qué te interesa?</h1>
-        <p className="texto-cuerpo">
-          Elige una o varias. Con esto te mostramos primero lo que tienes en común con otros estudiantes.
-        </p>
-        <div role="group" aria-label="Intereses" className="chips">
-          {categorias.map((c) => {
-            const activo = intereses.includes(c.id);
-            return (
-              <button
-                key={c.id}
-                className="chip"
-                aria-pressed={activo}
-                onClick={() => alternar(c.id)}
-                style={activo ? { background: c.bg, color: c.fg, borderColor: c.bg } : undefined}
-              >
-                <Icono trazo={c.icon} />
-                {c.name}
-              </button>
-            );
-          })}
+    <main className="contenedor contenedor--medio">
+      <form className="panel panel--formulario" onSubmit={terminar} noValidate>
+        {encabezado('Horario e intereses')}
+        <p className="texto-cuerpo">Puedes cambiarlos después desde Mi perfil.</p>
+        <PreferenciasPerfil datos={datos} errores={errores} onCambio={cambiar} />
+        <div className="acciones-paso">
+          <button type="button" className="boton boton--contorno" onClick={() => irAlPaso(2)}>Regresar</button>
+          <button type="submit" className="boton boton--naranja">Listo, entrar</button>
         </div>
-        <button className="boton boton--naranja boton--grande boton--bloque" onClick={() => onTerminar(correo, intereses)}>
-          Listo, entrar
-        </button>
-      </div>
+      </form>
     </main>
   );
 }
