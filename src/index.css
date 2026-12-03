@@ -49,10 +49,8 @@ button { cursor: pointer; }
 .texto-cuerpo { margin: 0; font-size: 17px; color: var(--texto-medio); }
 .texto-tenue { margin: 0; color: var(--texto-tenue); font-size: 15px; }
 .texto-pequeno { margin: 0; color: var(--texto-tenue); font-size: 14px; }
-.etiqueta-seccion { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--amarillo); }
 .etiqueta-paso { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #c93a0a; }
 .etiqueta-dato { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-tenue); }
-.acento { color: var(--naranja-claro); }
 
 /* ----- Botones ----- */
 .boton {
