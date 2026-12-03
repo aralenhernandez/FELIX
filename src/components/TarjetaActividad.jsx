@@ -2,7 +2,7 @@ import Icono, { ICONOS } from './Icono.jsx';
 import { categoriaDe } from '../data/categorias.js';
 import { fechaCorta, textoCarrera, textoLugares } from '../utils.js';
 
-export default function TarjetaActividad({ actividad, guardada, enComun, onAbrir, onGuardar }) {
+export default function TarjetaActividad({ actividad, guardada, coincide, onAbrir, onGuardar }) {
   const cat = categoriaDe(actividad.cat);
   return (
     <article className="tarjeta">
@@ -22,7 +22,7 @@ export default function TarjetaActividad({ actividad, guardada, enComun, onAbrir
       </div>
 
       <div className="tarjeta__cuerpo">
-        {enComun && <span className="pastilla pastilla--amarilla">En común contigo</span>}
+        {coincide && <span className="pastilla pastilla--verde">Coincide con tu horario</span>}
         <h3 className="tarjeta__titulo">{actividad.title}</h3>
         <p className="texto-tenue">{actividad.fac} · {actividad.campus}</p>
 

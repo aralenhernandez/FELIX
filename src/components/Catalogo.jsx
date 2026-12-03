@@ -1,6 +1,7 @@
 import TarjetaActividad from './TarjetaActividad.jsx';
 import Filtros from './Filtros.jsx';
 import { FILTROS_VACIOS, contarActivos, cumpleFiltros, filtrosActivos, mejorFiltroParaQuitar } from '../filtros.js';
+import { esCompatible, tieneDisponibilidad } from '../horario.js';
 
 const textoActividades = (n) => (n === 1 ? '1 actividad' : `${n} actividades`);
 
@@ -13,9 +14,11 @@ export default function Catalogo({
 }) {
   const filtradas = actividades.filter((a) => cumpleFiltros(a, filtros, usuario, busqueda)).sort(porFecha);
 
-  // Con sesión iniciada, lo que coincide con sus intereses aparece primero; el resto conserva el orden por fecha.
-  const enComun = (a) => !!usuario && usuario.intereses.includes(a.cat);
-  const ordenadas = usuario ? [...filtradas.filter(enComun), ...filtradas.filter((a) => !enComun(a))] : filtradas;
+  // Con perfil completo, lo que coincide con su horario y además con sus intereses aparece primero;
+  // el resto conserva el orden por fecha.
+  const coincide = (a) => tieneDisponibilidad(usuario) && esCompatible(a, usuario.disponibilidad);
+  const destacada = (a) => coincide(a) && usuario.intereses.includes(a.cat);
+  const ordenadas = usuario ? [...filtradas.filter(destacada), ...filtradas.filter((a) => !destacada(a))] : filtradas;
 
   const activos = contarActivos(filtros, usuario);
   const hayBusqueda = busqueda.trim() !== '';
@@ -64,7 +67,7 @@ export default function Catalogo({
                   key={a.id}
                   actividad={a}
                   guardada={guardadas.includes(a.id)}
-                  enComun={enComun(a)}
+                  coincide={coincide(a)}
                   onAbrir={() => onAbrir(a.id)}
                   onGuardar={() => onGuardar(a.id)}
                 />

@@ -7,7 +7,7 @@ export default function DetalleActividad({ actividad, usuario, guardada, solicit
   const [uniendose, setUniendose] = useState(false);
   const [mensaje, setMensaje] = useState('');
   const cat = categoriaDe(actividad.cat);
-  const esMia = !!usuario && actividad.mia;
+  const esMia = !!usuario && actividad.autor === usuario.correo;
 
   const enviar = (e) => {
     e.preventDefault();

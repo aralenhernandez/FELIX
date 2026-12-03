@@ -33,7 +33,7 @@ export default function Publicar({ usuario, onPublicar }) {
     if (rolesValidos.length === 0) return setError('Agrega al menos un perfil que necesitas.');
     onPublicar({
       id: Date.now(),
-      mia: true,
+      autor: usuario.correo,
       cat,
       type: tipo,
       title: titulo.trim(),

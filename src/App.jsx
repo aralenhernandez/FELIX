@@ -7,15 +7,16 @@ import DetalleActividad from './components/DetalleActividad.jsx';
 import Registro from './components/Registro.jsx';
 import Publicar from './components/Publicar.jsx';
 import MisActividades from './components/MisActividades.jsx';
+import Perfil from './components/Perfil.jsx';
 import { actividadesIniciales } from './data/actividades.js';
-import { nombreDesdeCorreo } from './utils.js';
 import { FILTROS_VACIOS } from './filtros.js';
 
-// Pantallas: 'inicio' | 'detalle' | 'registro' | 'publicar' | 'mis'
+// Pantallas: 'inicio' | 'detalle' | 'registro' | 'publicar' | 'mis' | 'perfil'
 export default function App() {
   const [pantalla, setPantalla] = useState('inicio');
   const [actividades, setActividades] = useState(actividadesIniciales);
-  const [usuario, setUsuario] = useState(null); // { nombre, correo, intereses }
+  // { correo, nombre, carrera, semestre, campus, habilidades, disponibilidad, intereses }
+  const [usuario, setUsuario] = useState(null);
   const [busqueda, setBusqueda] = useState('');
   // Los filtros viven aquí para que sigan igual al volver del detalle al catálogo.
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
@@ -52,12 +53,28 @@ export default function App() {
     setAviso(ya ? 'Quitado de tus guardados.' : 'Guardado en Mis actividades.');
   };
 
-  const terminarRegistro = (correo, intereses) => {
-    setUsuario({ nombre: nombreDesdeCorreo(correo), correo, intereses });
+  const terminarRegistro = (perfil) => {
+    setUsuario(perfil);
     setPantalla(destino || 'inicio');
     setDestino(null);
-    setAviso('Identidad verificada. Ya puedes ver los detalles e integrarte.');
+    setAviso('Correo verificado. Ya puedes ver los detalles completos y pedir unirte.');
     window.scrollTo(0, 0);
+  };
+
+  const guardarPerfil = (perfil) => {
+    setUsuario(perfil);
+    setAviso('Guardamos los cambios de tu perfil.');
+    window.scrollTo(0, 0);
+  };
+
+  // Al cerrar sesión se olvidan los datos personales; las actividades publicadas siguen en el catálogo.
+  const cerrarSesion = () => {
+    setUsuario(null);
+    setGuardadas([]);
+    setSolicitadas([]);
+    setFiltros((f) => ({ ...f, compatibles: false }));
+    ir('inicio');
+    setAviso('Cerraste sesión.');
   };
 
   const publicar = (nueva) => {
@@ -78,6 +95,8 @@ export default function App() {
         onPublicar={() => pedirCuenta('publicar')}
         onMisActividades={() => pedirCuenta('mis')}
         onEntrar={() => pedirCuenta(pantalla === 'detalle' ? 'detalle' : 'inicio')}
+        onPerfil={() => pedirCuenta('perfil')}
+        onCerrarSesion={cerrarSesion}
       />
       <Aviso texto={aviso} onCerrar={() => setAviso('')} />
 
@@ -125,9 +144,12 @@ export default function App() {
 
       {pantalla === 'publicar' && usuario && <Publicar usuario={usuario} onPublicar={publicar} />}
 
-      {pantalla === 'mis' && (
+      {pantalla === 'perfil' && usuario && <Perfil key={usuario.correo} usuario={usuario} onGuardar={guardarPerfil} />}
+
+      {pantalla === 'mis' && usuario && (
         <MisActividades
           actividades={actividades}
+          usuario={usuario}
           guardadas={guardadas}
           solicitadas={solicitadas}
           onAbrir={abrir}

@@ -235,6 +235,64 @@ textarea { resize: vertical; }
   font-weight: 600; background: var(--blanco); border: 2px solid var(--borde-fuerte);
 }
 
+.chip[aria-pressed='true'] { background: var(--azul-noche); border-color: var(--azul-noche); color: var(--blanco); }
+.campo--ancho { flex: 3 1 240px; min-width: 0; }
+.campo select, .campo input { max-width: 100%; }
+.campo [aria-invalid='true'] { border-color: #b3261e; }
+.error-campo { margin: 0; color: #8f1d0b; font-size: 15px; font-weight: 600; }
+.grupo-opciones { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.grupo-opciones legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
+.grupo-opciones__fila { display: flex; flex-wrap: wrap; column-gap: 24px; }
+.acciones-paso { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.acciones-paso .boton { flex: 1 1 140px; }
+.perfil__correo { overflow-wrap: anywhere; }
+
+/* Habilidades escritas por el estudiante. */
+.etiquetas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.etiqueta {
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  padding: 4px 4px 4px 12px; border-radius: 999px; background: var(--azul-suave); color: var(--azul-texto); font-weight: 600; font-size: 15px;
+}
+.etiqueta span { min-width: 0; overflow-wrap: anywhere; }
+.etiqueta__quitar {
+  flex: 0 0 auto; width: 32px; height: 32px; border: none; border-radius: 999px; background: none; color: inherit;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.etiqueta__quitar:hover { background: rgba(27, 47, 158, 0.12); }
+
+/* Disponibilidad: una fila por día con tres celdas (mañana, tarde y noche).
+   Cada celda es una casilla real oculta a la vista, con el texto como área para pulsar. */
+.disponibilidad { display: flex; flex-direction: column; gap: 8px; }
+.disponibilidad__dia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.disponibilidad__nombre { grid-column: 1 / -1; font-weight: 600; }
+.celda-horario { position: relative; display: block; min-width: 0; cursor: pointer; }
+.celda-horario__casilla { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.celda-horario__texto {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 8px;
+  border: 2px solid var(--borde-fuerte); border-radius: 8px; background: var(--blanco); font-size: 15px; font-weight: 600; text-align: center;
+}
+.celda-horario__casilla:checked + .celda-horario__texto { background: var(--azul-noche); border-color: var(--azul-noche); color: var(--blanco); }
+.celda-horario__casilla:focus-visible + .celda-horario__texto { outline: 3px solid #2b4bff; outline-offset: 2px; }
+@media (min-width: 560px) {
+  .disponibilidad__dia { grid-template-columns: 112px repeat(3, minmax(0, 1fr)); }
+  .disponibilidad__nombre { grid-column: auto; }
+}
+
+/* Menú del usuario en el encabezado. */
+.menu-usuario { position: relative; }
+.insignia-usuario { cursor: pointer; min-height: 44px; max-width: 100%; }
+.insignia-usuario__nombre { min-width: 0; overflow-wrap: anywhere; }
+.insignia-usuario__estado { font-size: 13px; font-weight: 600; }
+.menu-usuario__opciones {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; min-width: 180px; list-style: none; margin: 0; padding: 8px;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: 8px; box-shadow: var(--sombra);
+}
+.menu-usuario__opciones button {
+  width: 100%; min-height: 44px; padding: 8px 12px; border: none; border-radius: 6px; background: none; text-align: left; font-weight: 600;
+}
+.menu-usuario__opciones button:hover { background: var(--fondo); }
+.pastilla--verde { background: var(--verde-suave); color: #075443; }
+
 /* ----- Mis actividades ----- */
 .mis-actividades { display: flex; flex-direction: column; gap: 16px; }
 .fila-actividad { background: var(--blanco); border-radius: 20px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }

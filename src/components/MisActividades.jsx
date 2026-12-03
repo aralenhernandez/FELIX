@@ -2,9 +2,10 @@ import Icono from './Icono.jsx';
 import { categoriaDe } from '../data/categorias.js';
 import { fechaCorta } from '../utils.js';
 
-export default function MisActividades({ actividades, guardadas, solicitadas, onAbrir, onExplorar }) {
-  const mias = actividades.filter((a) => a.mia || guardadas.includes(a.id) || solicitadas.includes(a.id));
-  const estado = (a) => (a.mia ? 'Publicada por ti' : solicitadas.includes(a.id) ? 'Solicitud pendiente' : 'Guardada');
+export default function MisActividades({ actividades, usuario, guardadas, solicitadas, onAbrir, onExplorar }) {
+  const esMia = (a) => a.autor === usuario.correo;
+  const mias = actividades.filter((a) => esMia(a) || guardadas.includes(a.id) || solicitadas.includes(a.id));
+  const estado = (a) => (esMia(a) ? 'Publicada por ti' : solicitadas.includes(a.id) ? 'Solicitud pendiente' : 'Guardada');
 
   return (
     <main className="contenedor contenedor--medio mis-actividades">
